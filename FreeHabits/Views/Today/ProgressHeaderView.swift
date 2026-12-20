@@ -40,7 +40,10 @@ struct ProgressHeaderView: View {
                     HStack(spacing: 0) {
                         Text("\(completed) of \(total)")
                             .font(.title2.bold())
-                        Text(" done")
+                        Text(AppLanguage.text(
+                            LocalizedStringResource("progress.done-suffix", defaultValue: " done"),
+                            locale: locale
+                        ))
                             .font(.title2)
                             .foregroundStyle(.secondary)
                     }

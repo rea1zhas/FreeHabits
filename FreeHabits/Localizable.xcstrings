@@ -1,7 +1,7 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    " done": {
+    "progress.done-suffix": {
       "localizations": {
         "en": {
           "stringUnit": {
