@@ -118,6 +118,6 @@ struct OnboardingView: View {
 private struct OnboardingPage {
     let icon: String
     let iconColor: Color
-    let title: String
-    let body: String
+    let title: LocalizedStringKey
+    let body: LocalizedStringKey
 }

@@ -23,7 +23,7 @@ final class HealthKitManager {
     struct HealthLinkOption: Identifiable, Sendable {
         /// Stable identifier stored in `Habit.healthKitIdentifier`.
         let id: String
-        let title: String
+        let title: LocalizedStringResource
         let sfSymbol: String
     }
 

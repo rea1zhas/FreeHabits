@@ -10,6 +10,7 @@ import SwiftData
 
 struct HabitDetailView: View {
     @Bindable var habit: Habit
+    @Environment(\.locale) private var locale
     @Environment(\.modelContext) private var modelContext
     @State private var showingEdit = false
 
@@ -87,7 +88,7 @@ struct HabitDetailView: View {
                     Text(habit.name)
                         .font(.title.bold())
                         .foregroundStyle(.white)
-                    Text(habit.frequency.displayName)
+                    Text(habit.frequency.displayName(locale: locale))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.75))
                 }
@@ -132,22 +133,19 @@ struct HabitDetailView: View {
         HStack(spacing: 12) {
             StatCard(
                 title: "Streak",
-                value: "\(habit.currentStreak)",
-                unit: habit.currentStreak == 1 ? "day" : "days",
+                days: habit.currentStreak,
                 icon: "flame.fill",
                 color: .orange
             )
             StatCard(
                 title: "Best",
-                value: "\(habit.bestStreak)",
-                unit: habit.bestStreak == 1 ? "day" : "days",
+                days: habit.bestStreak,
                 icon: "trophy.fill",
                 color: .yellow
             )
             StatCard(
                 title: "Total",
-                value: "\(habit.totalCompletions)",
-                unit: habit.totalCompletions == 1 ? "day" : "days",
+                days: habit.totalCompletions,
                 icon: "checkmark.seal.fill",
                 color: habit.habitColor
             )
@@ -173,10 +171,10 @@ struct HabitDetailView: View {
                     .rotationEffect(.degrees(-90))
                     .animation(.spring(response: 0.6, dampingFraction: 0.7), value: rate)
                 VStack(spacing: 1) {
-                    Text("\(pct)")
+                    Text(pct, format: .number.locale(locale))
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                         .foregroundStyle(color)
-                    Text("%")
+                    Text(verbatim: "%")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -208,7 +206,7 @@ struct HabitDetailView: View {
         return .red
     }
 
-    private func rateLabel(_ rate: Double) -> String {
+    private func rateLabel(_ rate: Double) -> LocalizedStringKey {
         if rate >= 0.9 { return "Excellent" }
         if rate >= 0.7 { return "Great" }
         if rate >= 0.5 { return "Good" }
@@ -231,7 +229,7 @@ struct HabitDetailView: View {
                     let isToday = calendar.isDateInToday(day)
 
                     VStack(spacing: 5) {
-                        Text(day, format: .dateTime.weekday(.narrow))
+                        Text(day, format: .dateTime.weekday(.narrow).locale(locale))
                             .font(.caption2.weight(isToday ? .bold : .regular))
                             .foregroundStyle(isToday ? habit.habitColor : .secondary)
 
@@ -254,7 +252,7 @@ struct HabitDetailView: View {
                             }
                         }
 
-                        Text(day, format: .dateTime.day())
+                        Text(day, format: .dateTime.day().locale(locale))
                             .font(.caption2.weight(isToday ? .bold : .regular))
                             .foregroundStyle(isToday ? habit.habitColor : .secondary)
                     }

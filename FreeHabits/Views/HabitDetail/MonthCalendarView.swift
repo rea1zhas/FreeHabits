@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct MonthCalendarView: View {
+    @Environment(\.locale) private var locale
     let habit: Habit
 
     @State private var displayedMonth: Date = Calendar.current.startOfMonth(for: .now)
@@ -16,7 +17,7 @@ struct MonthCalendarView: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
 
     private var monthTitle: String {
-        displayedMonth.formatted(.dateTime.month(.wide).year())
+        displayedMonth.formatted(.dateTime.month(.wide).year().locale(locale))
     }
 
     private var days: [Date?] {
@@ -53,6 +54,7 @@ struct MonthCalendarView: View {
                     Image(systemName: "chevron.left")
                         .font(.subheadline.weight(.semibold))
                 }
+                .accessibilityLabel("Previous month")
                 .disabled(displayedMonth <= calendar.startOfMonth(for: habit.createdAt))
 
                 Button {
@@ -63,6 +65,7 @@ struct MonthCalendarView: View {
                     Image(systemName: "chevron.right")
                         .font(.subheadline.weight(.semibold))
                 }
+                .accessibilityLabel("Next month")
                 .disabled(displayedMonth >= calendar.startOfMonth(for: .now))
             }
 
@@ -91,7 +94,7 @@ struct MonthCalendarView: View {
                                 Circle()
                                     .stroke(habit.habitColor, lineWidth: 1.5)
                             }
-                            Text("\(calendar.component(.day, from: day))")
+                            Text(calendar.component(.day, from: day), format: .number.locale(locale))
                                 .font(.system(size: 13, weight: isToday ? .bold : .regular))
                                 .foregroundStyle(
                                     completed ? .white :
@@ -112,7 +115,9 @@ struct MonthCalendarView: View {
     }
 
     private var weekdaySymbols: [String] {
-        let syms = calendar.veryShortWeekdaySymbols
+        var localizedCalendar = calendar
+        localizedCalendar.locale = locale
+        let syms = localizedCalendar.veryShortWeekdaySymbols
         // Rotate to match firstWeekday
         let offset = (calendar.firstWeekday - 1 + syms.count) % syms.count
         return Array(syms[offset...] + syms[..<offset])

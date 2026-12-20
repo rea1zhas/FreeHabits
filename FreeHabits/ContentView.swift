@@ -10,6 +10,7 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.locale) private var locale
     @Environment(\.scenePhase) private var scenePhase
     @State private var editMode: EditMode = .inactive
     @Query(sort: \Habit.sortOrder) private var habits: [Habit]
@@ -18,6 +19,7 @@ struct ContentView: View {
     @State private var showingAddHabit = false
     @State private var habitToEdit: Habit? = nil
     @State private var showingArchive = false
+    @State private var showingSettings = false
     @AppStorage("useGridView") private var useGridView = true
 
     private let calendar = Calendar.current
@@ -35,9 +37,9 @@ struct ContentView: View {
     }
 
     private var navigationTitle: String {
-        if isToday { return "Today" }
-        if calendar.isDateInYesterday(selectedDate) { return "Yesterday" }
-        return selectedDate.formatted(.dateTime.weekday(.wide).month().day())
+        if isToday { return AppLanguage.text("Today", locale: locale) }
+        if calendar.isDateInYesterday(selectedDate) { return AppLanguage.text("Yesterday", locale: locale) }
+        return selectedDate.formatted(.dateTime.weekday(.wide).month().day().locale(locale))
     }
 
     var body: some View {
@@ -60,6 +62,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingArchive) {
                 ArchivedHabitsView(habits: archivedHabits)
+            }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView()
             }
         }
         // Horizontal swipe to navigate days.
@@ -120,6 +125,7 @@ struct ContentView: View {
                     Image(systemName: useGridView ? "list.bullet" : "square.grid.2x2")
                         .contentTransition(.symbolEffect(.replace))
                 }
+                .accessibilityLabel(useGridView ? Text("List view") : Text("Grid view"))
 
                 Button {
                     showingAddHabit = true
@@ -127,6 +133,7 @@ struct ContentView: View {
                     Image(systemName: "plus.circle.fill")
                         .font(.title2)
                 }
+                .accessibilityLabel("Add Habit")
             }
         }
 
@@ -149,19 +156,21 @@ struct ContentView: View {
                 }
                 .fontWeight(.semibold)
             }
-        } else if !activeHabits.isEmpty {
+        } else {
             ToolbarItem(placement: .topBarLeading) {
                 Menu {
-                    Button {
-                        let needsSwitch = useGridView
-                        if needsSwitch {
-                            withAnimation(.easeInOut(duration: 0.25)) { useGridView = false }
+                    if !activeHabits.isEmpty {
+                        Button {
+                            let needsSwitch = useGridView
+                            if needsSwitch {
+                                withAnimation(.easeInOut(duration: 0.25)) { useGridView = false }
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + (needsSwitch ? 0.3 : 0)) {
+                                withAnimation { editMode = .active }
+                            }
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
                         }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + (needsSwitch ? 0.3 : 0)) {
-                            withAnimation { editMode = .active }
-                        }
-                    } label: {
-                        Label("Edit", systemImage: "pencil")
                     }
                     if !archivedHabits.isEmpty {
                         Button {
@@ -170,9 +179,15 @@ struct ContentView: View {
                             Label("Archived Habits", systemImage: "archivebox")
                         }
                     }
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
+                .accessibilityLabel("More options")
             }
         }
     }

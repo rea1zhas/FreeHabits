@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProgressHeaderView: View {
+    @Environment(\.locale) private var locale
     let completed: Int
     let total: Int
     let date: Date
@@ -25,7 +26,7 @@ struct ProgressHeaderView: View {
     var body: some View {
         HStack(spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(date, format: .dateTime.weekday(.wide).month().day())
+                Text(date, format: .dateTime.weekday(.wide).month().day().locale(locale))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
                 if completed == total && total > 0 {
@@ -67,9 +68,9 @@ struct ProgressHeaderView: View {
                     .rotationEffect(.degrees(-90))
                     .animation(.spring(response: 0.6, dampingFraction: 0.7), value: completed)
                 VStack(spacing: 0) {
-                    Text("\(Int(progress * 100))")
+                    Text(Int(progress * 100), format: .number.locale(locale))
                         .font(.system(size: 20, weight: .bold, design: .rounded))
-                    Text("%")
+                    Text(verbatim: "%")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }

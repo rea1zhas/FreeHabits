@@ -31,7 +31,7 @@ struct HabitRowView: View {
                     Image(systemName: "flame.fill")
                         .font(.caption2)
                         .foregroundStyle(.orange)
-                    Text(habit.currentStreak == 1 ? "1 day streak" : "\(habit.currentStreak) day streak")
+                    Text("\(habit.currentStreak) day streak")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

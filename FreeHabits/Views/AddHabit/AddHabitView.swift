@@ -42,9 +42,11 @@ struct AddHabitView: View {
         ("purple", .purple), ("pink", .pink)
     ]
 
+    @Environment(\.locale) private var locale
+
     private var isEditing: Bool { editingHabit != nil }
-    private var title: String { isEditing ? "Edit Habit" : "New Habit" }
-    private var actionLabel: String { isEditing ? "Save Changes" : "Add Habit" }
+    private var title: LocalizedStringKey { isEditing ? "Edit Habit" : "New Habit" }
+    private var actionLabel: LocalizedStringKey { isEditing ? "Save Changes" : "Add Habit" }
     private var accentColor: Color { Color.fromHabitColorName(selectedColor) }
 
     var body: some View {
@@ -110,7 +112,7 @@ struct AddHabitView: View {
             .frame(height: 120)
 
             VStack(spacing: 6) {
-                Text(habitName.isEmpty ? "Your Habit" : habitName)
+                (habitName.isEmpty ? Text("Your Habit") : Text(verbatim: habitName))
                     .font(.title3.bold())
                     .foregroundStyle(habitName.isEmpty ? .secondary : .primary)
                     .animation(.default, value: habitName)
@@ -278,7 +280,7 @@ struct AddHabitView: View {
                     Text("Daily Reminder")
                         .font(.subheadline.weight(.medium))
                     Spacer()
-                    Toggle("", isOn: $reminderEnabled)
+                    Toggle("Daily Reminder", isOn: $reminderEnabled)
                         .labelsHidden()
                 }
                 .padding(.horizontal, 16)
@@ -324,7 +326,7 @@ struct AddHabitView: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Toggle("", isOn: $healthLinkEnabled)
+                    Toggle("Auto-track from Health", isOn: $healthLinkEnabled)
                         .labelsHidden()
                 }
                 .padding(.horizontal, 16)
@@ -343,7 +345,7 @@ struct AddHabitView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: option.sfSymbol)
                                             .font(.system(size: 13, weight: .semibold))
-                                        Text(option.title)
+                                        Text(AppLanguage.text(option.title, locale: locale))
                                             .font(.caption.weight(.semibold))
                                     }
                                     .padding(.horizontal, 12)
@@ -401,7 +403,7 @@ struct AddHabitView: View {
     private enum FrequencyOption: Hashable, CaseIterable {
         case daily, twice, thrice, four, five, six
 
-        var label: String {
+        var label: LocalizedStringKey {
             switch self {
             case .daily:  return "Every day"
             case .twice:  return "2×"

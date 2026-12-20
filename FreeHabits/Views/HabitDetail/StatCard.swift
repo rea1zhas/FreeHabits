@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct StatCard: View {
-    let title: String
-    let value: String
-    let unit: String
+    @Environment(\.locale) private var locale
+
+    let title: LocalizedStringKey
+    let days: Int
     let icon: String
     let color: Color
 
@@ -27,9 +28,12 @@ struct StatCard: View {
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(value)
+                Text(days, format: .number.locale(locale))
                     .font(.system(size: 28, weight: .bold, design: .rounded))
-                Text(unit)
+                Text(AppLanguage.text(
+                    LocalizedStringResource("stats.day-unit", defaultValue: "\(days) days"),
+                    locale: locale
+                ))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
