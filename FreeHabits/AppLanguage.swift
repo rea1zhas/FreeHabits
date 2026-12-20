@@ -32,3 +32,26 @@ enum AppLanguage: String, CaseIterable {
         return String(localized: resource)
     }
 }
+
+
+extension HabitFrequency {
+    func localizedDisplayName(locale: Locale) -> String {
+        switch self {
+        case .daily:
+            return AppLanguage.text("Every day", locale: locale)
+        case .weekdays(let days):
+            let sortedDays = days.sorted()
+            if sortedDays == [2, 3, 4, 5, 6] { return AppLanguage.text("Weekdays", locale: locale) }
+            if sortedDays == [1, 7] { return AppLanguage.text("Weekends", locale: locale) }
+
+            var calendar = Calendar.current
+            calendar.locale = locale
+            let symbols = calendar.shortWeekdaySymbols
+            return sortedDays.filter { (1...symbols.count).contains($0) }
+                .map { symbols[$0 - 1] }
+                .joined(separator: ", ")
+        case .timesPerWeek(let count):
+            return AppLanguage.text("\(count) time per week", locale: locale)
+        }
+    }
+}

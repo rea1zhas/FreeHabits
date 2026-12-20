@@ -53,20 +53,18 @@ enum HabitFrequency: Codable, Hashable {
 
     // MARK: Helpers
 
-    func displayName(locale: Locale) -> String {
+    var displayName: String {
         switch self {
         case .daily:
-            return AppLanguage.text("Every day", locale: locale)
+            return "Every day"
         case .weekdays(let days):
-            if days.sorted() == [2, 3, 4, 5, 6] { return AppLanguage.text("Weekdays", locale: locale) }
-            if days.sorted() == [1, 7] { return AppLanguage.text("Weekends", locale: locale) }
-            var calendar = Calendar.current
-            calendar.locale = locale
-            let syms = calendar.shortWeekdaySymbols
+            if days.sorted() == [2, 3, 4, 5, 6] { return "Weekdays" }
+            if days.sorted() == [1, 7] { return "Weekends" }
+            let syms = Calendar.current.shortWeekdaySymbols
             let names = days.sorted().compactMap { syms[safe: $0 - 1] }.joined(separator: ", ")
             return names
         case .timesPerWeek(let n):
-            return AppLanguage.text("\(n) time per week", locale: locale)
+            return "\(n)× per week"
         }
     }
 

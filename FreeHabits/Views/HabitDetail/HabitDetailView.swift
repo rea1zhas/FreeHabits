@@ -88,7 +88,7 @@ struct HabitDetailView: View {
                     Text(habit.name)
                         .font(.title.bold())
                         .foregroundStyle(.white)
-                    Text(habit.frequency.displayName(locale: locale))
+                    Text(habit.frequency.localizedDisplayName(locale: locale))
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.75))
                 }
